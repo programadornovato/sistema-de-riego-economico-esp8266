@@ -1,6 +1,6 @@
 # 🌱 Sistema de riego económico con ESP8266
 
-Sistema de **riego automático por menos de 3 USD por maceta** (comprando piezas para 10 sistemas por mayoreo), hecho con un **ESP8266 NodeMCU**, que es la placa con Wi-Fi más barata para este proyecto.
+Sistema de **riego automático por unos 3 USD por maceta (3.25 USD)** (comprando piezas para 10 sistemas por mayoreo), hecho con un **ESP8266 NodeMCU**, que es la placa con Wi-Fi más barata para este proyecto.
 
 - Un **sensor de humedad** detecta cuando la tierra se seca, prende la **bomba** y riega sola.
 - Guarda un **historial de cada riego** y la **humedad promedio de cada día**.
@@ -79,10 +79,6 @@ Al final de la página hay una **rayita gris oculta**. Al tocarla aparecen:
 - **Simular datos:** carga 3 días de riegos y 7 días de humedad con escenarios normal, tierra seca, depósito vacío, sensor desconectado o muchos riegos. Mientras simula, la bomba real no se enciende.
 - **Borrar historial.**
 
-## 🧾 Lista de materiales y costos
-
-[Hoja de cálculo con productos y precios](https://docs.google.com/spreadsheets/d/1nsCVSoZKePWI4HP27_eKMIUtKLD_nXAt/edit?gid=670498799#gid=670498799)
-
 ## 📂 Archivos
 
 | Archivo | Qué es |
@@ -92,3 +88,34 @@ Al final de la página hay una **rayita gris oculta**. Al tocarla aparecen:
 | `bin/riego-eco_esp8266_4MB.bin` | Binario listo para subir en la dirección `0x0` (NodeMCU 4 MB) |
 | `docs/index.html` | Diagrama de conexión interactivo |
 | `PROMPT_IA.md` | Prompt para que la IA genere el reporte del invernadero |
+| `Riego_ESP8266_10_sistemas_USD.xlsx` | Presupuesto con productos, precios y links |
+
+## 🧾 Lista de materiales y costos (mayoreo para 10 sistemas)
+
+Comprando las piezas **para 10 sistemas por mayoreo**, cada sistema sale en **3.25 USD**.
+
+| | USD |
+|---|---:|
+| Total del pedido (10 sistemas) | **32.47** |
+| **Costo por sistema** | **3.25** |
+
+| Componente | Compra (pzas.) | Pzas. por sistema | Sobrantes | Lote (USD) | Por sistema (USD) | Link |
+|---|---:|---:|---:|---:|---:|---|
+| ESP8266 NodeMCU V3 CH340 | 10 | 1 | 0 | 8.20 | 0.82 | [AliExpress](https://www.aliexpress.com/item/3256809096456166.html) |
+| Bomba sumergible de 3 a 6 V | 10 | 1 | 0 | 3.60 | 0.36 | [AliExpress](https://www.aliexpress.com/item/3256808823632355.html) |
+| Sensor de humedad de suelo | 10 | 1 | 0 | 8.44 | 0.84 | [AliExpress](https://www.aliexpress.com/item/1005012866443659.html) |
+| Transistor TIP120 | 10 | 1 | 0 | 1.85 | 0.19 | [AliExpress](https://www.aliexpress.com/item/3256812068998650.html) |
+| Capacitor de 10 µF y 50 V | 50 | 1 | 40 | 3.03 | 0.30 | [AliExpress](https://www.aliexpress.com/item/2251832478319241.html) |
+| Diodo 1N4007 | 100 | 1 | 90 | 1.58 | 0.16 | [AliExpress](https://www.aliexpress.com/item/3256805880361832.html) |
+| Resistencia de 1 kΩ y ¼ W | 100 | 1 | 90 | 1.04 | 0.10 | [AliExpress](https://www.aliexpress.com/item/3256806712416689.html) |
+| Cables Dupont de 20 cm | 80 | 6 | 20 | 2.18 | 0.22 | [AliExpress](https://www.aliexpress.com/item/1005006205169394.html) |
+| Tarjeta perforada de 7 × 9 cm | 10 | 1 | 0 | 2.55 | 0.26 | [AliExpress](https://www.aliexpress.com/item/1005007047145832.html) |
+| **Total** | | | | **32.47** | **3.25** | |
+
+**Cómo se calcula:**
+- El costo por sistema reparte el precio de cada paquete completo entre los 10 sistemas, incluidas las piezas que sobran. Por ejemplo, se compran 80 cables y se usan 6 por sistema: para 10 sistemas se necesitan 60 y quedan 20 de repuesto.
+- Los precios son estimados a **20 MXN por dólar** y **no incluyen envío ni impuestos**. Confirma en AliExpress las cantidades y las promociones.
+- El **TIP120** funciona igual que el TIP122 del diagrama: es el mismo tipo de transistor Darlington, con las mismas patas B-C-E.
+- La fuente de 5 V (puede ser un cargador de celular) y los capacitores de 470 µF y 100 nF del diagrama no vienen en esta lista.
+
+📥 Descarga el presupuesto: [`Riego_ESP8266_10_sistemas_USD.xlsx`](Riego_ESP8266_10_sistemas_USD.xlsx) · [Hoja en Google Sheets](https://docs.google.com/spreadsheets/d/1nsCVSoZKePWI4HP27_eKMIUtKLD_nXAt/edit?gid=670498799#gid=670498799)
