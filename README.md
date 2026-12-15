@@ -1,0 +1,94 @@
+# 🌱 Sistema de riego económico con ESP8266
+
+Sistema de **riego automático por menos de 3 USD por maceta** (comprando piezas para 10 sistemas por mayoreo), hecho con un **ESP8266 NodeMCU**, que es la placa con Wi-Fi más barata para este proyecto.
+
+- Un **sensor de humedad** detecta cuando la tierra se seca, prende la **bomba** y riega sola.
+- Guarda un **historial de cada riego** y la **humedad promedio de cada día**.
+- Se configura **desde el celular**, sin programar nada.
+- Puedes tener **varios en la misma red**: cada uno tiene su propio nombre (`riego-eco-XXXX`).
+- Publica un **reporte en JSON** para que una **IA (Claude, DeepSeek o ChatGPT)** encuentre todos los equipos de tu red y te dé un reporte del invernadero con gráficas.
+
+## 🔌 Diagrama de conexión
+
+[![Diagrama de conexión](docs/diagrama.png)](https://programadornovato.github.io/sistema-de-riego-economico-esp8266/)
+
+👉 **[Ver el diagrama interactivo con la lista de material y los pasos de armado](https://programadornovato.github.io/sistema-de-riego-economico-esp8266/)** (también está en [`docs/index.html`](docs/index.html)).
+
+| Pieza | Conexión |
+|---|---|
+| Sensor de humedad capacitivo v1.2 | AOUT → **A0**, VCC → **3V3**, GND → **GND** |
+| Resistencia 1 kΩ | **D1** → base (B) del TIP122 |
+| Transistor TIP122 | B ← resistencia, **C → bomba −**, **E → GND** |
+| Mini bomba sumergible 3.3 V | + → fuente 5 V, − → colector (C) del TIP122 |
+| Diodo 1N4007 + capacitor 100 nF | En paralelo con la bomba (franja del diodo hacia +) |
+| Capacitor 470 µF 16 V | Entre + y − de la fuente de 5 V |
+| Capacitor 10 µF | Entre 3V3 (+) y GND (−) |
+| Fuente 5 V (1 A o más) | Su − va al GND de la placa (**GND común**) |
+
+La NodeMCU se alimenta por USB (PC o cargador de celular).
+
+## 💾 Subir el programa sin instalar nada (archivo .bin)
+
+1. Descarga [`bin/riego-eco_esp8266_4MB.bin`](bin/riego-eco_esp8266_4MB.bin).
+2. Abre **https://espressif.github.io/esptool-js/** en **Chrome o Edge** de computadora.
+3. Conecta la NodeMCU con un cable USB **de datos**, pulsa **Connect** y elige el puerto (CP210x o CH340).
+4. Pulsa **Erase Flash**.
+5. En **Flash Address** escribe `0x0`, elige el `.bin` y pulsa **Program**.
+6. Al terminar, pulsa el botón **RST** de la placa.
+
+> Si no aparece el puerto, instala el driver **CP210x** o **CH340** según el chip USB de tu placa.
+
+### O compilarlo con Arduino IDE
+
+- Abre `ESP_SISTEMA_RIEGO_RESICLADO/ESP_SISTEMA_RIEGO_RESICLADO.ino`.
+- Placa: **NodeMCU 1.0 (ESP-12E Module)**, core **esp8266 3.1.2**. No usa librerías externas.
+
+## 📱 Primer uso
+
+1. Con el celular, conéctate a la red **`riego-eco-XXXX`** (clave `12345678`). La página se abre sola, o entra a `http://192.168.4.1`.
+2. Elige el Wi-Fi de tu casa y escribe la contraseña.
+3. Ya conectado, entra desde cualquier dispositivo de tu casa a **`http://riego-eco-XXXX.local`**.
+4. En **Ajustes y calibración**:
+   - Ponle nombre a tu planta.
+   - Calibra el sensor: al aire → **Seco**; en un vaso con agua → **Mojado**.
+5. Activa **Regar solo cuando la tierra esté seca**.
+
+`XXXX` son los últimos 4 caracteres del número de chip, así que cada placa tiene su propia red y su propia URL.
+
+**Botón FLASH 5 segundos** = borra el Wi-Fi guardado y reinicia.
+
+## 🤖 Reporte del invernadero con IA
+
+Cada equipo publica su estado en `http://riego-eco-XXXX.local/api/reporte.json`:
+- humedad;
+- riegos de hoy y totales;
+- agua usada;
+- humedad promedio por día;
+- alertas: depósito vacío, sensor desconectado, demasiados riegos, humedad muy baja.
+
+Abre **Claude Code** (o un agente de terminal con DeepSeek o ChatGPT) en una computadora conectada al mismo Wi-Fi y pega el prompt de [`PROMPT_IA.md`](PROMPT_IA.md). La IA:
+1. escanea tu red y encuentra todos los `riego-eco`;
+2. te da una tabla con el estado de cada planta (🟢🟡🔴), alertas y recomendaciones;
+3. genera una **gráfica de humedad por día**, con un color diferente por planta.
+
+> El chat web de las IAs no sirve para esto: no puede ver tu red local. Tiene que ser una IA con acceso a la terminal de tu computadora.
+
+### Modo simulación
+
+Al final de la página hay una **rayita gris oculta**. Al tocarla aparecen:
+- **Simular datos:** carga 3 días de riegos y 7 días de humedad con escenarios normal, tierra seca, depósito vacío, sensor desconectado o muchos riegos. Mientras simula, la bomba real no se enciende.
+- **Borrar historial.**
+
+## 🧾 Lista de materiales y costos
+
+[Hoja de cálculo con productos y precios](https://docs.google.com/spreadsheets/d/1nsCVSoZKePWI4HP27_eKMIUtKLD_nXAt/edit?gid=670498799#gid=670498799)
+
+## 📂 Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `ESP_SISTEMA_RIEGO_RESICLADO/ESP_SISTEMA_RIEGO_RESICLADO.ino` | Programa principal: portal Wi-Fi, riego automático, reporte, API |
+| `ESP_SISTEMA_RIEGO_RESICLADO/pagina_wifi.h` | Página web del equipo (guardada en la flash) |
+| `bin/riego-eco_esp8266_4MB.bin` | Binario listo para subir en la dirección `0x0` (NodeMCU 4 MB) |
+| `docs/index.html` | Diagrama de conexión interactivo |
+| `PROMPT_IA.md` | Prompt para que la IA genere el reporte del invernadero |
