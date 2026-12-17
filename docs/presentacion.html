@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riego Eco · Bomba con TIP122</title>
+<meta name="claude:search" content="Presentación animada paso a paso, estilo motion graphics 2D, de cómo conectar una mini bomba de agua a un ESP8266 NodeMCU con un transistor TIP122. Los componentes aparecen uno por uno y los cables se dibujan con animación de trazado SVG: placa, TIP122 con resistencia de 1 kΩ, bomba alimentada desde Vin, diodo 1N4007, capacitores de 100 nF, 470 µF y 10 µF. Se avanza con Enter o clic.">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 40% 40%,#1a1d3d 0%,#0b0d1c 55%,#05060d 100%);cursor:pointer;user-select:none}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(120,130,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,130,255,.06) 1px,transparent 1px);
+    background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+  #wrap{display:flex;height:100vh;position:relative}
+  #svg{flex:1;min-width:0;height:100%;display:block;overflow:hidden}
+  .ts{font-size:12px}
+  .th{font-size:14px;font-weight:600}
+
+  /* componentes */
+  .comp{opacity:0;transform:scale(.75) translateY(14px);transform-box:fill-box;transform-origin:center;
+    transition:opacity .6s ease,transform .9s cubic-bezier(.2,1.5,.4,1),filter .8s ease}
+  .comp.show{opacity:1;transform:none}
+  .comp.flash{filter:drop-shadow(0 0 10px #9b7bff) drop-shadow(0 0 22px #6a4cff)}
+
+  /* cables */
+  .wire{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+  .wg .hit{fill:none;stroke:transparent;stroke-width:16;cursor:crosshair}
+  .wg .wire{transition:stroke-width .15s}
+  #flows,#fx,#dots{pointer-events:none}
+  #tip{position:fixed;pointer-events:none;background:rgba(10,12,28,.92);border:1px solid rgba(255,255,255,.25);color:#fff;
+    padding:8px 12px;border-radius:10px;font-size:15px;white-space:nowrap;display:none;z-index:7;box-shadow:0 0 14px rgba(0,0,0,.5)}
+  #tip b{font-weight:700}
+  #conns li.hl{background:rgba(255,255,255,.08);border-radius:8px}
+  #conns li{border-radius:8px;padding-left:6px}
+  .flow{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:3 16;opacity:.75;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-19}}
+  .spark{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px currentColor)}
+  .ring{fill:none;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 1.4s ease-out forwards}
+  @keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.6);opacity:0}}
+  .dot{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+  /* panel de texto */
+  #cap{width:380px;padding:22px 34px 80px 10px;display:flex;flex-direction:column;justify-content:flex-start}
+  #stepnum{font-size:13px;letter-spacing:.25em;color:#8f86ff;text-transform:uppercase;font-weight:700;opacity:0;transition:opacity .5s}
+  #ttl{font-size:34px;line-height:1.1;margin:10px 0 8px;font-weight:800;opacity:0;transform:translateY(12px);transition:all .6s}
+  #sub{font-size:17px;color:#b9bce0;margin:0 0 22px;line-height:1.4;opacity:0;transform:translateY(12px);transition:all .6s .1s}
+  .in #stepnum,.in #ttl,.in #sub{opacity:1;transform:none}
+  #conns{list-style:none;margin:0;padding:0}
+  #conns li{display:flex;align-items:center;gap:12px;font-size:17px;padding:7px 0;opacity:0;transform:translateX(-16px);transition:all .45s}
+  #conns li.in{opacity:1;transform:none}
+  #conns .chip{width:26px;height:7px;border-radius:4px;flex:none;box-shadow:0 0 8px currentColor}
+  #conns b{font-weight:700}
+
+  /* portada */
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .7s;z-index:5}
+  #intro.hide{opacity:0;pointer-events:none}
+  #intro .k{font-size:14px;letter-spacing:.4em;color:#8f86ff;font-weight:700}
+  #intro h1{font-size:76px;margin:10px 0 6px;font-weight:900;letter-spacing:.04em;
+    background:linear-gradient(90deg,#ff5c9e,#9b7bff,#19d3e6);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(155,123,255,.5))}
+  #intro p{font-size:22px;color:#c9cbee;margin:0}
+  #intro .press{margin-top:46px;font-size:16px;color:#fff;padding:12px 26px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  #prog{position:fixed;bottom:22px;left:24px;display:flex;gap:9px;z-index:6}
+  #prog i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s}
+  #prog i.on{background:#9b7bff;box-shadow:0 0 10px #9b7bff;width:26px;border-radius:5px}
+  #hint{position:fixed;bottom:18px;right:22px;font-size:12px;color:rgba(255,255,255,.4);z-index:6}
+  body.clean #hint,body.clean #prog{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+<svg id="svg" viewBox="0 0 780 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<g id="scene">
+<!-- ===== NodeMCU ESP8266 ===== -->
+<g id="c-board" class="comp">
+<rect x="60" y="20" width="190" height="600" rx="12" fill="#1B1F2A" stroke="#3A4152" stroke-width="2"/>
+<rect x="95" y="28" width="120" height="70" rx="3" fill="#1A3270"/>
+<path d="M103 44V34H115V44H127V34H139V44H151V34H163V44H175V34H187V44H199V34H207" fill="none" stroke="#D4AF37" stroke-width="2"/>
+<rect x="102" y="50" width="106" height="44" rx="2" fill="#C9CDD2" stroke="#9AA0A6"/>
+<text class="ts" x="155" y="70" text-anchor="middle" fill="#2C2C2C">ESP-12E</text>
+<text class="ts" x="155" y="86" text-anchor="middle" fill="#2C2C2C">ESP8266</text>
+<text x="155" y="330" text-anchor="middle" fill="rgba(255,255,255,.28)" transform="rotate(-90 155 330)" style="font:800 20px system-ui">NodeMCU v1.0</text>
+<circle cx="80" cy="110" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="114" fill="#E8E0F2">A0</text><circle cx="80" cy="140" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="144" fill="#E8E0F2">RSV</text><circle cx="80" cy="170" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="174" fill="#E8E0F2">RSV</text><circle cx="80" cy="200" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="204" fill="#E8E0F2">SD3</text><circle cx="80" cy="230" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="234" fill="#E8E0F2">SD2</text><circle cx="80" cy="260" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="264" fill="#E8E0F2">SD1</text><circle cx="80" cy="290" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="294" fill="#E8E0F2">CMD</text><circle cx="80" cy="320" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="324" fill="#E8E0F2">SD0</text><circle cx="80" cy="350" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="354" fill="#E8E0F2">CLK</text><circle cx="80" cy="380" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="384" fill="#FFFFFF">GND</text><circle cx="80" cy="410" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="414" fill="#FFC9C9">3V3</text><circle cx="80" cy="440" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="444" fill="#E8E0F2">EN</text><circle cx="80" cy="470" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="474" fill="#E8E0F2">RST</text><circle cx="80" cy="500" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="504" fill="#FFFFFF">GND</text><circle cx="80" cy="530" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="94" y="534" fill="#FFE2B3">Vin</text><circle cx="230" cy="110" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="114" text-anchor="end" fill="#E8E0F2">D0</text><circle cx="230" cy="140" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="144" text-anchor="end" fill="#C8F0E2">D1</text><circle cx="230" cy="170" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="174" text-anchor="end" fill="#E8E0F2">D2</text><circle cx="230" cy="200" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="204" text-anchor="end" fill="#E8E0F2">D3</text><circle cx="230" cy="230" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="234" text-anchor="end" fill="#E8E0F2">D4</text><circle cx="230" cy="260" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="264" text-anchor="end" fill="#FFC9C9">3V3</text><circle cx="230" cy="290" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="294" text-anchor="end" fill="#FFFFFF">GND</text><circle cx="230" cy="320" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="324" text-anchor="end" fill="#E8E0F2">D5</text><circle cx="230" cy="350" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="354" text-anchor="end" fill="#E8E0F2">D6</text><circle cx="230" cy="380" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="384" text-anchor="end" fill="#E8E0F2">D7</text><circle cx="230" cy="410" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="414" text-anchor="end" fill="#E8E0F2">D8</text><circle cx="230" cy="440" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="444" text-anchor="end" fill="#E8E0F2">RX</text><circle cx="230" cy="470" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="474" text-anchor="end" fill="#E8E0F2">TX</text><circle cx="230" cy="500" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="504" text-anchor="end" fill="#FFFFFF">GND</text><circle cx="230" cy="530" r="7" fill="#2A1240" stroke="#D4AF37" stroke-width="2.4"/><text class="ts" x="216" y="534" text-anchor="end" fill="#FFC9C9">3V3</text>
+<rect x="88" y="560" width="20" height="20" rx="3" fill="#2B2B2B"/><circle cx="98" cy="570" r="6" fill="#111"/>
+<rect x="202" y="560" width="20" height="20" rx="3" fill="#2B2B2B"/><circle cx="212" cy="570" r="6" fill="#111"/>
+<text class="ts" x="98" y="596" text-anchor="middle" fill="#E8E0F2">RST</text><text class="ts" x="212" y="596" text-anchor="middle" fill="#E8E0F2">FLASH</text>
+<rect x="133" y="598" width="44" height="34" rx="4" fill="#A7ADB3" stroke="#6F757B"/><rect x="141" y="606" width="28" height="8" rx="3" fill="#3A3F44"/>
+<text class="ts" x="155" y="628" text-anchor="middle" fill="#1B1F2A">USB</text>
+</g>
+
+<!-- ===== Resistencia 1k ===== -->
+<g id="c-res" class="comp">
+<path d="M330 140H390" stroke="#B8BDC2" stroke-width="2.5"/>
+<rect x="342" y="130" width="36" height="20" rx="9" fill="#E3C48D" stroke="#A5824C"/>
+<rect x="349" y="130" width="4" height="20" fill="#6B3E1E"/><rect x="357" y="130" width="4" height="20" fill="#111"/><rect x="365" y="130" width="4" height="20" fill="#D42020"/><rect x="372" y="130" width="3" height="20" fill="#C9A24A"/>
+<text class="th" x="360" y="120" text-anchor="middle" fill="#EDEBFF">1 kΩ</text>
+</g>
+
+<!-- ===== TIP122 ===== -->
+<g id="c-tip" class="comp">
+<path d="M432 200H440M432 230H440M432 260H440" stroke="#B8BDC2" stroke-width="3"/>
+<rect x="440" y="180" width="50" height="100" rx="3" fill="#202020" stroke="#000"/>
+<rect x="488" y="184" width="46" height="92" rx="3" fill="#C5CCD6" stroke="#6B7280"/>
+<circle cx="511" cy="230" r="10" fill="#0b0d1c" stroke="#6B7280"/>
+<text x="470" y="230" text-anchor="middle" fill="#fff" transform="rotate(-90 470 230)" style="font:700 13px system-ui">TIP122</text>
+<g class="ts" fill="#fff"><text x="448" y="204">B</text><text x="448" y="234">C</text><text x="448" y="264">E</text></g>
+<text class="ts" x="511" y="298" text-anchor="middle" fill="#A8ADC8">lengüeta = C</text>
+</g>
+
+<!-- ===== Bomba ===== -->
+<g id="c-pump" class="comp">
+<rect x="628" y="8" width="20" height="34" rx="4" fill="#5B6475"/><rect x="623" y="4" width="30" height="8" rx="3" fill="#7D879B"/>
+<rect x="560" y="40" width="160" height="100" rx="34" fill="#3B4250" stroke="#1A1D24" stroke-width="2"/>
+<g fill="#20242D"><rect x="576" y="64" width="4" height="52" rx="2"/><rect x="585" y="64" width="4" height="52" rx="2"/><rect x="594" y="64" width="4" height="52" rx="2"/></g>
+<text class="th" x="655" y="88" text-anchor="middle" fill="#fff">Bomba</text>
+<text class="ts" x="655" y="106" text-anchor="middle" fill="#C9D1E0">3.3 – 5 V</text>
+<rect x="596" y="138" width="8" height="17" rx="2" fill="#C5CCD6"/><rect x="676" y="138" width="8" height="17" rx="2" fill="#C5CCD6"/>
+<text class="th" x="612" y="160" fill="#C9B8FF">−</text><text class="th" x="692" y="160" fill="#FFA62B">+</text>
+</g>
+
+<!-- ===== Diodo 1N4007 ===== -->
+<g id="c-dio" class="comp">
+<rect x="618" y="212" width="44" height="16" rx="5" fill="#151515" stroke="#444"/><rect x="650" y="212" width="6" height="16" fill="#CFD5DE"/>
+<text class="ts" x="640" y="205" text-anchor="middle" fill="#C9CCE0">1N4007</text>
+</g>
+<!-- ===== Ceramico 100 nF ===== -->
+<g id="c-cer" class="comp">
+<circle cx="640" cy="270" r="13" fill="#E58A00" stroke="#A85D00"/>
+<text x="640" y="274" text-anchor="middle" fill="#5A2E00" style="font:700 9px system-ui">104</text>
+<text class="ts" x="640" y="298" text-anchor="middle" fill="#C9CCE0">100 nF</text>
+</g>
+<!-- ===== 470 uF ===== -->
+<g id="c-c470" class="comp">
+<rect x="366" y="556" width="30" height="68" rx="5" fill="#1E3F8A" stroke="#6F9BFF"/><rect x="366" y="556" width="30" height="10" fill="#C9D3E6"/>
+<text x="381" y="565" text-anchor="middle" fill="#1E3F8A" style="font:700 9px system-ui">− −</text>
+<text class="th" x="404" y="588" fill="#8FB0FF">470 µF</text><text class="ts" x="404" y="604" fill="#A8ADC8">16 V · franja a GND</text>
+</g>
+<!-- ===== 10 uF ===== -->
+<g id="c-c10" class="comp">
+<rect x="262" y="253" width="22" height="44" rx="4" fill="#1E3F8A" stroke="#6F9BFF"/><rect x="262" y="287" width="22" height="10" fill="#C9D3E6"/>
+<text class="ts" x="292" y="272" fill="#8FB0FF">10 µF</text><text class="ts" x="292" y="288" fill="#A8ADC8">+ a 3V3</text>
+</g>
+
+<g id="c-end" class="comp">
+<text class="th" x="430" y="420" fill="#EDEBFF">Todo con un solo cable USB</text>
+<text class="ts" x="430" y="438" fill="#A8ADC8">Cargador de 5 V y 1 A o más</text>
+<text class="ts" x="430" y="454" fill="#A8ADC8">Bomba + desde Vin · sin fuente aparte</text>
+</g>
+
+<g id="wires"></g>
+<g id="flows"></g>
+<g id="dots"></g>
+<g id="fx"></g>
+</g>
+</svg>
+<aside id="cap">
+  <div id="stepnum"></div>
+  <h1 id="ttl"></h1>
+  <p id="sub"></p>
+  <ul id="conns"></ul>
+</aside>
+</div>
+
+<div id="intro">
+  <div class="k">TUTORIAL · ESP8266 · RIEGO POR 3 USD</div>
+  <h1>RIEGO ECO</h1>
+  <p>Cómo se conecta la bomba con un TIP122, paso a paso</p>
+  <div class="press">Presiona ENTER ▶</div>
+</div>
+<div id="tip"></div>
+<div id="prog"></div>
+<div id="hint">ENTER / clic ▶ siguiente · ← atrás · rueda = zoom · arrastrar = mover · 0 = vista normal · F pantalla completa · H ocultar ayuda</div>
+
+<script>
+const C={v3:"#FF5A5A",v5:"#FFA62B",gnd:"#AEB6CC",sig:"#22D39A",neg:"#9B7BFF",cap:"#6F9BFF"};
+const W={
+ sig:{c:C.sig,t:["D1","Resistencia 1 kΩ"],d:"M238 140H330"},
+ base:{c:C.sig,t:["Resistencia","B (base TIP122)"],d:"M390 140H410V200H432"},
+ emit:{c:C.gnd,t:["E (emisor)","GND de la placa"],d:"M432 260H420V500H238"},
+ coll:{c:C.neg,t:["C (colector)","Bomba −"],d:"M432 230H425V206A6 6 0 0 0 425 194V170H600V155"},
+ vin:{c:C.v5,t:["Vin (5 V del USB)","Bomba +"],d:"M72 530H40V660H680V155"},
+ dA:{c:C.neg,t:["Bomba −","Diodo (sin franja)"],d:"M600 170V220H618"},
+ dK:{c:C.v5,t:["Diodo (franja)","Bomba +"],d:"M662 220H680"},
+ cerA:{c:C.neg,t:["Bomba −","100 nF"],d:"M600 220V270H627"},
+ cerB:{c:C.v5,t:["100 nF","Bomba +"],d:"M653 270H680"},
+ c470p:{c:C.v5,t:["Vin (+5 V)","470 µF +"],d:"M381 660V624"},
+ c470n:{c:C.gnd,t:["GND","470 µF − (franja)"],d:"M381 500V556"},
+ c10p:{c:C.v3,t:["3V3","10 µF +"],d:"M238 260H262"},
+ c10n:{c:C.gnd,t:["GND","10 µF − (franja)"],d:"M238 290H262"}
+};
+const STEPS=[
+ {intro:true,view:[0,0,780,700]},
+ {n:"Paso 1",title:"ESP8266 NodeMCU",sub:"El cerebro del riego: crea su red Wi-Fi, lee el sensor de humedad y decide cuándo regar. Se alimenta por USB.",comps:["c-board"],wires:[],view:[10,0,300,660]},
+ {n:"Paso 2",title:"TIP122 + resistencia de 1 kΩ",sub:"D1 enciende el TIP122 a través de la resistencia. El TIP122 abre y cierra el paso a GND de la bomba. Patas B-C-E con las letras hacia ti.",comps:["c-res","c-tip"],wires:["sig","base","emit"],dots:[],view:[10,0,560,620]},
+ {n:"Paso 3",title:"Mini bomba de agua",sub:"Bomba sumergible de 3.3 a 5 V. Toma su energía de Vin: no necesitas una fuente aparte.",comps:["c-pump"],wires:[],view:[380,0,400,360]},
+ {n:"Paso 4",title:"Conexiones de la bomba",sub:"El − de la bomba va al colector (C) del TIP122. El + va a Vin, que trae los 5 V del USB.",comps:[],wires:["coll","vin"],dots:[[600,170,C.neg]],view:[0,0,780,700]},
+ {n:"Paso 5",title:"Diodo, 100 nF y capacitores",sub:"Diodo 1N4007 (franja hacia +) y cerámico de 100 nF en la bomba. 470 µF en Vin y 10 µF en 3V3 para que el ESP no se reinicie.",comps:["c-dio","c-cer","c-c470","c-c10"],wires:["dA","dK","cerA","cerB","c470p","c470n","c10p","c10n"],dots:[[600,220,C.neg],[680,220,C.v5],[680,270,C.v5],[381,660,C.v5],[381,500,C.gnd]],view:[0,0,780,700]},
+ {n:"¡Listo!",title:"Listo para regar",sub:"Conecta el USB a un cargador de 1 A o más, entra a riego-eco-XXXX.local y pulsa Regar ahora.",comps:["c-end"],wires:[],final:true,view:[0,0,780,700]}
+];
+
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("svg"),wg=document.getElementById("wires"),fg=document.getElementById("flows"),dg=document.getElementById("dots"),fx=document.getElementById("fx");
+const cap=document.getElementById("cap"),conns=document.getElementById("conns");
+let cur=0,token=0;
+
+/* ---------- camara (viewBox animado) ---------- */
+let vb=[0,0,780,700],camRAF=0;
+function setVB(v){svg.setAttribute("viewBox",v.map(n=>n.toFixed(2)).join(" "))}
+function cam(target,ms=1100){
+  cancelAnimationFrame(camRAF);const from=vb.slice(),t0=performance.now();
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  (function f(now){const t=Math.min(1,(now-t0)/ms),e=ease(t);vb=from.map((a,i)=>a+(target[i]-a)*e);setVB(vb);if(t<1)camRAF=requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- utilidades ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+function ring(x,y,color){const r=el("circle",{cx:x,cy:y,r:6,class:"ring",stroke:color},fx);setTimeout(()=>r.remove(),1500)}
+function addConn(id,animate){
+  const w=W[id],li=document.createElement("li");li.dataset.id=id;
+  li.addEventListener("mouseenter",()=>hl(id,true));li.addEventListener("mouseleave",()=>hl(id,false));
+  li.innerHTML='<span class="chip" style="background:'+w.c+';color:'+w.c+'"></span><span><b>'+w.t[0]+'</b> → '+w.t[1]+'</span>';
+  conns.appendChild(li);
+  if(animate)requestAnimationFrame(()=>requestAnimationFrame(()=>li.classList.add("in")));else li.classList.add("in");
+}
+const tip=document.getElementById("tip");
+let hovered=null;
+const hiG=el("g",{id:"hi"},document.getElementById("scene"));hiG.style.pointerEvents="none";
+function clearAll(){
+  hovered=null;tip.style.display="none";hiG.innerHTML="";
+  document.querySelectorAll("#conns li.hl").forEach(li=>li.classList.remove("hl"));
+}
+function hl(id,on){
+  if(!on){clearAll();return}
+  if(hovered===id)return;
+  clearAll();hovered=id;
+  const c=W[id].c;
+  const q=el("path",{d:W[id].d,fill:"none",stroke:c,"stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"},hiG);
+  q.style.filter="drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px "+c+") drop-shadow(0 0 20px "+c+")";
+  document.querySelectorAll('#conns li[data-id="'+id+'"]').forEach(li=>li.classList.add("hl"));
+}
+function wireEl(id){
+  const w=W[id];
+  const g=el("g",{class:"wg","data-id":id},wg);
+  const p=el("path",{d:w.d,class:"wire",stroke:w.c},g);p.style.filter="drop-shadow(0 0 3px "+w.c+")";
+  const h=el("path",{d:w.d,class:"hit"},g);
+  h.addEventListener("mouseenter",()=>{hl(id,true);tip.innerHTML='<span style="color:'+w.c+'">●</span> <b>'+w.t[0]+'</b> → '+w.t[1];tip.style.display="block"});
+  h.addEventListener("mousemove",e=>{tip.style.left=(e.clientX+16)+"px";tip.style.top=(e.clientY+16)+"px"});
+  h.addEventListener("mouseleave",()=>clearAll());
+  return p;
+}
+
+function drawWire(id,my){
+  return new Promise(res=>{
+    const w=W[id],p=wireEl(id),len=p.getTotalLength();
+    p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+    const sp=el("circle",{r:4.5,fill:"#fff",class:"spark"},fx);sp.style.color=w.c;
+    const a=p.getPointAtLength(0);ring(a.x,a.y,w.c);
+    const dur=Math.max(650,Math.min(1500,len*2.6)),t0=performance.now();
+    (function f(now){
+      if(my!==token){sp.remove();p.style.strokeDashoffset=0;return res()}
+      const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);
+      p.style.strokeDashoffset=len*(1-e);
+      const q=p.getPointAtLength(len*e);sp.setAttribute("cx",q.x);sp.setAttribute("cy",q.y);
+      if(t<1)requestAnimationFrame(f);
+      else{sp.remove();const b=p.getPointAtLength(len);ring(b.x,b.y,w.c);res()}
+    })(t0);
+  });
+}
+function dot(x,y,c){el("circle",{cx:x,cy:y,r:4.5,fill:c,class:"dot"},dg)}
+function showComp(id,flash){
+  const g=document.getElementById(id);g.classList.add("show");
+  if(flash){g.classList.add("flash");setTimeout(()=>g.classList.remove("flash"),1100)}
+}
+
+/* ---------- pasos ---------- */
+function reset(){
+  token++;clearAll();wg.innerHTML="";fg.innerHTML="";dg.innerHTML="";fx.innerHTML="";conns.innerHTML="";
+  document.querySelectorAll(".comp").forEach(g=>g.classList.remove("show","flash"));
+}
+function applyInstant(s){
+  (s.comps||[]).forEach(id=>showComp(id,false));
+  (s.wires||[]).forEach(id=>wireEl(id));
+  (s.dots||[]).forEach(d=>dot(...d));
+}
+function caption(s){
+  cap.classList.remove("in");conns.innerHTML="";
+  document.getElementById("stepnum").textContent=s.n||"";
+  document.getElementById("ttl").textContent=s.title||"";
+  document.getElementById("sub").textContent=s.sub||"";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>cap.classList.add("in")));
+}
+function flowAll(){
+  fg.innerHTML="";
+  Object.keys(W).forEach(id=>el("path",{d:W[id].d,class:"flow"},fg));
+}
+async function play(s,my){
+  for(const id of s.comps||[]){showComp(id,true);await wait(350)}
+  if(my!==token)return;
+  await wait((s.comps||[]).length?450:0);
+  for(const id of s.wires||[]){
+    addConn(id,true);
+    await drawWire(id,my);
+    if(my!==token)return;
+    await wait(120);
+  }
+  (s.dots||[]).forEach(d=>dot(...d));
+  if(s.final)flowAll();
+}
+function go(n,animate=true){
+  n=Math.max(0,Math.min(STEPS.length-1,n));cur=n;reset();
+  const s=STEPS[n];
+  document.getElementById("intro").classList.toggle("hide",!s.intro);
+  for(let i=1;i<n;i++)applyInstant(STEPS[i]);
+  if(s.intro){cap.classList.remove("in");cam(s.view,animate?900:1);updProg();return}
+  caption(s);
+  cam(s.view,animate?1100:1);
+  if(s.final){flowAll();
+    document.querySelectorAll(".comp").forEach(g=>{g.classList.add("flash");setTimeout(()=>g.classList.remove("flash"),1400)})}
+  if(animate)play(s,token);else applyInstant(s);
+  updProg();
+}
+
+/* ---------- progreso y controles ---------- */
+const prog=document.getElementById("prog");
+STEPS.forEach(()=>prog.appendChild(document.createElement("i")));
+function updProg(){[...prog.children].forEach((d,i)=>d.classList.toggle("on",i===cur))}
+document.addEventListener("keydown",e=>{
+  if(["Enter"," ","ArrowRight","PageDown"].includes(e.key)){e.preventDefault();if(cur<STEPS.length-1)go(cur+1)}
+  else if(["ArrowLeft","Backspace","PageUp"].includes(e.key)){e.preventDefault();go(cur-1,false)}
+  else if(e.key==="Home"||e.key==="r"||e.key==="R"){go(0)}
+  else if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+  else if(e.key==="h"||e.key==="H"){document.body.classList.toggle("clean")}
+  else if(e.key==="0"||e.key==="z"||e.key==="Z"){cam(STEPS[cur].view,700)}
+});
+document.addEventListener("mousemove",e=>{if(hovered&&!e.target.closest(".hit,#conns li"))clearAll()});
+document.addEventListener("mouseleave",()=>clearAll());
+window.addEventListener("blur",()=>clearAll());
+/* ---------- zoom con la rueda y arrastrar para moverse ---------- */
+function toSvg(x,y){const pt=svg.createSVGPoint();pt.x=x;pt.y=y;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener("wheel",e=>{
+  e.preventDefault();cancelAnimationFrame(camRAF);
+  const f=Math.pow(1.0015,e.deltaY);            // rueda hacia ti = alejar, hacia adelante = acercar
+  const nw=Math.min(Math.max(vb[2]*f,60),2400),k=nw/vb[2];
+  const p=toSvg(e.clientX,e.clientY);
+  vb=[p.x-(p.x-vb[0])*k,p.y-(p.y-vb[1])*k,nw,vb[3]*k];setVB(vb);
+},{passive:false});
+let drag=null,dragged=false;
+svg.addEventListener("pointerdown",e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY};dragged=false});
+window.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!dragged&&Math.abs(dx)+Math.abs(dy)<4)return;
+  dragged=true;cancelAnimationFrame(camRAF);document.body.style.cursor="grabbing";
+  const sc=1/svg.getScreenCTM().a;
+  vb=[vb[0]-dx*sc,vb[1]-dy*sc,vb[2],vb[3]];setVB(vb);drag={x:e.clientX,y:e.clientY};
+});
+window.addEventListener("pointerup",()=>{drag=null;document.body.style.cursor=""});
+document.addEventListener("click",()=>{if(dragged){dragged=false;return}if(cur<STEPS.length-1)go(cur+1)});
+document.addEventListener("contextmenu",e=>{e.preventDefault();go(cur-1,false)});
+// #3 = ir directo al paso 3 · #p3 = reproducir el paso 3
+const m=location.hash.match(/^#(p?)(\d+)$/);
+if(m){const n=+m[2];if(m[1]){go(n-1,false);setTimeout(()=>go(n),50)}else go(n,false)}else go(0,false);
+</script>
+</body>
+</html>
