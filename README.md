@@ -19,13 +19,12 @@ Sistema de **riego automático por unos 3 USD por maceta (3.25 USD)** (comprando
 | Sensor de humedad capacitivo v1.2 | AOUT → **A0**, VCC → **3V3**, GND → **GND** |
 | Resistencia 1 kΩ | **D1** → base (B) del TIP122 |
 | Transistor TIP122 | B ← resistencia, **C → bomba −**, **E → GND** |
-| Mini bomba sumergible 3.3 V | + → fuente 5 V, − → colector (C) del TIP122 |
+| Mini bomba sumergible 3.3 V | + → **Vin**, − → colector (C) del TIP122 |
 | Diodo 1N4007 + capacitor 100 nF | En paralelo con la bomba (franja del diodo hacia +) |
-| Capacitor 470 µF 16 V | Entre + y − de la fuente de 5 V |
+| Capacitor 470 µF 16 V | Entre **Vin** (+) y **GND** (−) |
 | Capacitor 10 µF | Entre 3V3 (+) y GND (−) |
-| Fuente 5 V (1 A o más) | Su − va al GND de la placa (**GND común**) |
 
-La NodeMCU se alimenta por USB (PC o cargador de celular).
+**No necesita fuente aparte:** todo se alimenta por el USB de la NodeMCU y la bomba toma los 5 V del pin **Vin** (en la NodeMCU V3 también sirve **VU**). Usa un cargador de celular de 1 A o más; el USB de una PC puede no alcanzar.
 
 ## 💾 Subir el programa sin instalar nada (archivo .bin)
 
@@ -116,6 +115,6 @@ Comprando las piezas **para 10 sistemas por mayoreo**, cada sistema sale en **3.
 - El costo por sistema reparte el precio de cada paquete completo entre los 10 sistemas, incluidas las piezas que sobran. Por ejemplo, se compran 80 cables y se usan 6 por sistema: para 10 sistemas se necesitan 60 y quedan 20 de repuesto.
 - Los precios son estimados a **20 MXN por dólar** y **no incluyen envío ni impuestos**. Confirma en AliExpress las cantidades y las promociones.
 - El **TIP120** funciona igual que el TIP122 del diagrama: es el mismo tipo de transistor Darlington, con las mismas patas B-C-E.
-- La fuente de 5 V (puede ser un cargador de celular) y los capacitores de 470 µF y 100 nF del diagrama no vienen en esta lista.
+- El cargador USB de 5 V y los capacitores de 470 µF y 100 nF del diagrama no vienen en esta lista.
 
 📥 Descarga el presupuesto: [`Riego_ESP8266_10_sistemas_USD.xlsx`](Riego_ESP8266_10_sistemas_USD.xlsx) · [Hoja en Google Sheets](https://docs.google.com/spreadsheets/d/1nsCVSoZKePWI4HP27_eKMIUtKLD_nXAt/edit?gid=670498799#gid=670498799)

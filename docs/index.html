@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema de riego automático · diagrama completo</title>
-<meta name="claude:search" content="Diagrama de cableado completo de un sistema de riego automático económico con NodeMCU ESP8266: sensor capacitivo de humedad de suelo v1.2 en A0, 3V3 y GND; mini bomba de 3.3 V controlada desde D1 con un transistor Darlington TIP122 y resistencia de 1 kΩ, fuente de 5 V aparte con GND común, diodo 1N4007, capacitor de 100 nF y electrolíticos de 10 µF y 470 µF dibujados de forma realista.">
+<meta name="claude:search" content="Diagrama de cableado completo de un sistema de riego automático económico con NodeMCU ESP8266: sensor capacitivo de humedad de suelo v1.2 en A0, 3V3 y GND; mini bomba de 3.3 V controlada desde D1 con un transistor Darlington TIP122 y resistencia de 1 kΩ, alimentada con los 5 V del pin Vin de la placa (USB), sin fuente aparte, diodo 1N4007, capacitor de 100 nF y electrolíticos de 10 µF y 470 µF dibujados de forma realista.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -66,9 +66,9 @@ td b{white-space:nowrap}
 <body>
 <header class="strip">
   <h1>Sistema de riego automático con ESP8266</h1>
-  <p>El <b>sensor de humedad</b> le dice a la NodeMCU por <b>A0</b> qué tan seca está la tierra. Cuando hace falta, <b>D1</b> enciende el <b>TIP122</b> y la <b>bomba de 3.3 V</b> riega con la corriente de una <b>fuente de 5 V aparte</b>. El <b>−</b> de la fuente, el <b>GND</b> de la placa, el <b>E</b> del TIP122 y el GND del sensor van unidos.</p>
+  <p>El <b>sensor de humedad</b> le dice a la NodeMCU por <b>A0</b> qué tan seca está la tierra. Cuando hace falta, <b>D1</b> enciende el <b>TIP122</b> y la <b>bomba de 3.3 V</b> riega con los <b>5 V del pin Vin</b>, que vienen del USB. <b>No hace falta una fuente aparte</b>. El <b>GND</b> de la placa, el <b>E</b> del TIP122 y el GND del sensor van unidos.</p>
   <div class="legend">
-    <span><i style="background:var(--warn)"></i>+5 V de la fuente</span>
+    <span><i style="background:var(--warn)"></i>+5 V desde Vin (USB)</span>
     <span><i style="background:var(--sig)"></i>Señal D1 (bomba)</span>
     <span><i style="background:#1e88e5"></i>Señal A0 (sensor)</span>
     <span><i style="background:var(--red)"></i>3.3 V</span>
@@ -79,7 +79,7 @@ td b{white-space:nowrap}
 
 <main class="wrap">
   <section class="panel">
-    <div class="scroll"><svg id="dg" viewBox="-250 0 1150 890" role="img" aria-label="NodeMCU por USB. Sensor capacitivo de humedad: AOUT a A0, VCC a 3V3 y GND a GND del lado izquierdo de la placa. D1 pasa por una resistencia de 1 kiloohm a la base del TIP122; el emisor va a GND y el colector al negativo de la bomba. El positivo de la bomba va a una fuente de 5 V aparte cuyo negativo se une al GND de la placa. Diodo 1N4007 y capacitor de 100 nF en paralelo con la bomba, 470 µF en la fuente, 10 µF entre 3V3 y GND."></svg></div>
+    <div class="scroll"><svg id="dg" viewBox="-250 0 1150 890" role="img" aria-label="NodeMCU por USB. Sensor capacitivo de humedad: AOUT a A0, VCC a 3V3 y GND a GND del lado izquierdo de la placa. D1 pasa por una resistencia de 1 kiloohm a la base del TIP122; el emisor va a GND y el colector al negativo de la bomba. El positivo de la bomba va al pin Vin de la placa. Diodo 1N4007 y capacitor de 100 nF en paralelo con la bomba, 470 µF entre Vin y GND, 10 µF entre 3V3 y GND."></svg></div>
   </section>
 </main>
 
@@ -94,12 +94,12 @@ td b{white-space:nowrap}
           <tr><td>Resistencia</td><td><b>1 kΩ</b> (café-negro-rojo)</td><td>D1 y base</td></tr>
           <tr><td>Diodo</td><td><b>1N4007</b></td><td>Terminales de la bomba, franja hacia +</td></tr>
           <tr><td>Capacitor cerámico</td><td><b>100 nF</b> (104)</td><td>Terminales de la bomba</td></tr>
-          <tr><td>Electrolítico</td><td><b>470 µF</b> 16 V</td><td>+ y − de la fuente de 5 V</td></tr>
+          <tr><td>Electrolítico</td><td><b>470 µF</b> 16 V</td><td>Vin (+) y GND (−)</td></tr>
           <tr><td>Electrolítico</td><td><b>10 µF</b></td><td>3V3 (+) y GND (−)</td></tr>
           <tr><td>Sensor de humedad</td><td><b>Capacitivo v1.2</b></td><td>AOUT → A0, VCC → 3V3, GND → GND</td></tr>
-          <tr><td>Placa</td><td><b>NodeMCU ESP8266</b></td><td>USB a la PC o a un cargador</td></tr>
-          <tr><td>Mini bomba sumergible</td><td><b>3.3 V</b> (3–5 V)</td><td>Fuente + y colector C (−)</td></tr>
-          <tr><td>Fuente</td><td><b>5 V, 1 A o más</b></td><td>Cargador de celular o fuente; su − al GND de la placa</td></tr>
+          <tr><td>Placa</td><td><b>NodeMCU ESP8266</b></td><td>Todo se conecta a ella</td></tr>
+          <tr><td>Mini bomba sumergible</td><td><b>3.3 V</b> (3–5 V)</td><td>Vin (+) y colector C (−)</td></tr>
+          <tr><td>Alimentación</td><td><b>USB 5 V, 1 A o más</b></td><td>Cargador de celular, por el USB de la placa</td></tr>
         </tbody>
       </table>
     </div>
@@ -111,15 +111,15 @@ td b{white-space:nowrap}
         <li><b>D1</b> → resistencia 1 kΩ → <b>B</b> (pata izquierda).</li>
         <li><b>C</b> (pata del centro) → cable negro (−) de la bomba.</li>
         <li><b>E</b> (pata derecha) → GND de la placa.</li>
-        <li>Cable rojo (+) de la bomba → <b>+ de la fuente de 5 V</b>.</li>
-        <li><b>− de la fuente</b> → GND de la placa (GND común).</li>
+        <li>Cable rojo (+) de la bomba → <b>Vin</b> de la placa (en la NodeMCU V3 también sirve el pin <b>VU</b>).</li>
+        <li>Capacitor de 470 µF entre <b>Vin (+)</b> y <b>GND (−)</b>, lo más cerca posible de la placa.</li>
         <li>Diodo y cerámico entre los cables de la bomba. <b>Franja plateada del diodo</b> hacia el +.</li>
         <li>Electrolíticos: <b>pata corta / franja con −</b> siempre a GND.</li>
-        <li>Sube el <b>.bin</b>, conecta USB y fuente, conéctate a la red <b>riego-eco-XXXX</b> (clave 12345678) y elige tu Wi-Fi.</li>
+        <li>Sube el <b>.bin</b>, conecta el USB a un cargador de 1 A o más, conéctate a la red <b>riego-eco-XXXX</b> (clave 12345678) y elige tu Wi-Fi.</li>
         <li>En la página, <b>Ajustes y calibración</b>: sensor al aire → <b>Seco</b>; sensor en un vaso con agua → <b>Mojado</b>.</li>
         <li>Clava el sensor en la maceta <b>solo hasta la línea blanca</b> y deja la bomba dentro del depósito.</li>
       </ol>
-      <p class="note">La lengüeta de metal del TIP122 está conectada al colector: que no toque GND ni otros cables. El TIP122 le quita unos 1–1.5 V a la bomba, así que la bomba de 3.3 V recibe cerca de 3.5–4 V, que aguanta bien. La parte de arriba del sensor (los componentes) no se debe mojar. Si se calienta con la bomba encendida mucho tiempo, ponle un disipador.</p>
+      <p class="note">La lengüeta de metal del TIP122 está conectada al colector: que no toque GND ni otros cables. Entre el diodo de la placa y el TIP122 se pierden unos 1.3–1.8 V, así que la bomba recibe cerca de 3.2–3.7 V: va bien con una de 3.3 V. Usa un cargador de 1 A o más; el USB de una PC puede no alcanzar. La parte de arriba del sensor (los componentes) no se debe mojar. Si el TIP122 se calienta con la bomba encendida mucho tiempo, ponle un disipador.</p>
     </div>
   </div>
 </section>
@@ -148,7 +148,7 @@ let s=`<defs>
 </defs>`;
 
 /* ---- NodeMCU (mismo pinout) ---- */
-const L=[['A0','','a',1],['RSV',''],['RSV',''],['SD3','GPIO10'],['SD2','GPIO9'],['SD1','MOSI'],['CMD','CS'],['SD0','MISO'],['CLK','SCLK'],['GND','','g'],['3V3','','p',1],['EN',''],['RST',''],['GND','','g',1],['Vin','no se usa']];
+const L=[['A0','','a',1],['RSV',''],['RSV',''],['SD3','GPIO10'],['SD2','GPIO9'],['SD1','MOSI'],['CMD','CS'],['SD0','MISO'],['CLK','SCLK'],['GND','','g'],['3V3','','p',1],['EN',''],['RST',''],['GND','','g',1],['Vin','','x',1]];
 const R=[['D0','GPIO16'],['D1','','s',1],['D2','GPIO4'],['D3','GPIO0'],['D4','GPIO2'],['3V3','','p',1],['GND','','g',1],['D5','GPIO14'],['D6','GPIO12'],['D7','GPIO13'],['D8','GPIO15'],['RX','GPIO3'],['TX','GPIO1'],['GND','','g',1],['3V3','','p']];
 const y=i=>150+i*28, xl=185, xr=335;
 s+=`<rect x="168" y="18" width="184" height="597" rx="10" fill="#1b1f2a" stroke="#3a4152"/>
@@ -236,7 +236,7 @@ s+=`<rect x="838" y="58" width="22" height="44" rx="4" fill="#5b6475"/><rect x="
 <rect x="700" y="96" width="180" height="110" rx="38" fill="url(#gpump)" stroke="#1a1d24"/>
 ${[0,1,2,3].map(i=>`<rect x="${716+i*9}" y="124" width="4" height="54" rx="2" fill="#20242d"/>`).join('')}
 <text x="800" y="148" text-anchor="middle" fill="#fff" style="font:600 15px 'Space Grotesk',sans-serif">Bomba 3.3 V</text>
-<text x="800" y="168" text-anchor="middle" fill="#c9d1e0" style="font:500 11px Inter">se alimenta de la fuente</text>
+<text x="800" y="168" text-anchor="middle" fill="#c9d1e0" style="font:500 11px Inter">se alimenta de Vin</text>
 <rect x="736" y="200" width="8" height="16" rx="2" fill="#c5ccd6"/><rect x="836" y="200" width="8" height="16" rx="2" fill="#c5ccd6"/>`+
 T(726,232,'−','class="lab" text-anchor="middle"')+T(854,232,'+','class="lab" text-anchor="middle" style="fill:var(--warn)"');
 
@@ -260,14 +260,9 @@ s+=leg('M770 670V700M790 670V712')+
 <rect x="759" y="587" width="42" height="9" rx="4" fill="#c5ccd6"/>
 <path d="M772 591.5h16M780 588v7" stroke="#8d96a5" stroke-width="1.2"/>
 <rect x="761" y="666" width="38" height="5" rx="2" fill="#1a1a1a"/>`+
-W('M770 700H745V514',C.gnd)+W('M790 712V780',C.v5)+dot(790,780,C.v5)+
-W('M700 780H840V214',C.v5)+W('M560 780H520V514',C.gnd)+dot(520,514,C.gnd)+
-`<rect x="560" y="752" width="140" height="58" rx="8" fill="#2b3140" stroke="#4a5266"/>
-<text x="630" y="776" text-anchor="middle" fill="#fff" style="font:600 14px 'Space Grotesk',sans-serif">Fuente 5 V</text>
-<text x="630" y="796" text-anchor="middle" fill="#c9d1e0" style="font:500 11px Inter">cargador 1 A o más</text>
-<circle cx="700" cy="780" r="9" fill="var(--warn)"/><text x="700" y="785" text-anchor="middle" fill="#fff" style="font:700 14px Inter">+</text>
-<circle cx="560" cy="780" r="9" fill="#141821" stroke="#9aa3b5"/><text x="560" y="785" text-anchor="middle" fill="#fff" style="font:700 14px Inter">−</text>`+
-T(712,804,'+5 V','class="lab" style="font-size:12px;fill:var(--warn)"')+
+W('M770 700H745V514',C.gnd)+W('M790 712V750',C.v5)+dot(790,750,C.v5)+
+W(`M${xl} ${y(14)}H120V750H840V214`,C.v5)+
+T(530,742,'+5 V desde Vin (USB)','class="lab" style="font-size:12px;fill:var(--warn)"')+
 T(730,630,'470 µF','class="lab" text-anchor="end" style="font-size:12px"')+
 T(730,646,'16 V','class="alt" text-anchor="end"')+
 T(806,708,'+','class="lab" style="fill:var(--warn)"');
