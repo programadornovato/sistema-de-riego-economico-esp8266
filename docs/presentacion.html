@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riego Eco · Bomba con TIP122</title>
-<meta name="claude:search" content="Presentación animada paso a paso, estilo motion graphics 2D, de cómo conectar una mini bomba de agua a un ESP8266 NodeMCU con un transistor TIP122. Los componentes aparecen uno por uno y los cables se dibujan con animación de trazado SVG: placa, TIP122 con resistencia de 1 kΩ, bomba alimentada desde Vin, diodo 1N4007, capacitores de 100 nF, 470 µF y 10 µF. Se avanza con Enter o clic.">
+<meta name="claude:search" content="Presentación animada paso a paso, estilo motion graphics 2D, de cómo conectar una mini bomba de agua a un ESP8266 NodeMCU con un transistor TIP122. Los componentes aparecen uno por uno y los cables se dibujan con animación de trazado SVG: placa, TIP122 con resistencia de 1 kΩ, bomba alimentada desde Vin, diodo 1N4007, capacitores de 100 nF, 470 µF y 10 µF, y sensor capacitivo de humedad en A0. Se avanza con Enter o clic.">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -146,6 +146,20 @@
 <text class="ts" x="292" y="272" fill="#8FB0FF">10 µF</text><text class="ts" x="292" y="288" fill="#A8ADC8">+ a 3V3</text>
 </g>
 
+<!-- ===== Sensor de humedad capacitivo v1.2 ===== -->
+<g id="c-sens" class="comp">
+<path d="M-222 690q18-7 36 0t36 0t36 0t36 0V744H-222Z" fill="#6B4A2B" stroke="#3E2A17" stroke-width="2"/>
+<rect x="-174" y="538" width="8" height="22" fill="#D4A237"/><rect x="-154" y="538" width="8" height="22" fill="#D4A237"/><rect x="-134" y="538" width="8" height="22" fill="#D4A237"/>
+<rect x="-190" y="556" width="80" height="14" rx="2" fill="#2A2A2A"/>
+<path d="M-200 568H-100V712L-150 738L-200 712Z" fill="#141414" stroke="#555" stroke-width="1.5"/>
+<text x="-167" y="576" text-anchor="end" fill="#fff" transform="rotate(-90 -167 576)" style="font:600 9px system-ui">AOUT</text><text x="-147" y="576" text-anchor="end" fill="#fff" transform="rotate(-90 -147 576)" style="font:600 9px system-ui">VCC</text><text x="-127" y="576" text-anchor="end" fill="#fff" transform="rotate(-90 -127 576)" style="font:600 9px system-ui">GND</text>
+<path d="M-200 622H-100" stroke="#fff" stroke-width="2.5"/>
+<text x="-146" y="670" text-anchor="middle" fill="#C9CCE0" transform="rotate(-90 -146 670)" style="font:600 10px system-ui">Soil Moisture</text>
+<text class="th" x="-90" y="582" fill="#EDEBFF">Sensor de</text><text class="th" x="-90" y="599" fill="#EDEBFF">humedad</text>
+<text class="ts" x="-90" y="618" fill="#FFA62B">no enterrar arriba</text><text class="ts" x="-90" y="633" fill="#FFA62B">de la línea</text>
+<text class="ts" x="-72" y="722" fill="#A8ADC8">tierra de la maceta</text>
+</g>
+
 <g id="c-end" class="comp">
 <text class="th" x="430" y="420" fill="#EDEBFF">Todo con un solo cable USB</text>
 <text class="ts" x="430" y="438" fill="#A8ADC8">Cargador de 5 V y 1 A o más</text>
@@ -169,7 +183,7 @@
 <div id="intro">
   <div class="k">TUTORIAL · ESP8266 · RIEGO POR 3 USD</div>
   <h1>RIEGO ECO</h1>
-  <p>Cómo se conecta la bomba con un TIP122, paso a paso</p>
+  <p>Cómo se conecta la bomba y el sensor de humedad, paso a paso</p>
   <div class="press">Presiona ENTER ▶</div>
 </div>
 <div id="tip"></div>
@@ -177,7 +191,7 @@
 <div id="hint">ENTER / clic ▶ siguiente · ← atrás · rueda = zoom · arrastrar = mover · 0 = vista normal · F pantalla completa · H ocultar ayuda</div>
 
 <script>
-const C={v3:"#FF5A5A",v5:"#FFA62B",gnd:"#AEB6CC",sig:"#22D39A",neg:"#9B7BFF",cap:"#6F9BFF"};
+const C={hum:"#3D9BFF",v3:"#FF5A5A",v5:"#FFA62B",gnd:"#AEB6CC",sig:"#22D39A",neg:"#9B7BFF",cap:"#6F9BFF"};
 const W={
  sig:{c:C.sig,t:["D1","Resistencia 1 kΩ"],d:"M238 140H330"},
  base:{c:C.sig,t:["Resistencia","B (base TIP122)"],d:"M390 140H410V200H432"},
@@ -191,7 +205,10 @@ const W={
  c470p:{c:C.v5,t:["Vin (+5 V)","470 µF +"],d:"M381 660V624"},
  c470n:{c:C.gnd,t:["GND","470 µF − (franja)"],d:"M381 500V556"},
  c10p:{c:C.v3,t:["3V3","10 µF +"],d:"M238 260H262"},
- c10n:{c:C.gnd,t:["GND","10 µF − (franja)"],d:"M238 290H262"}
+ c10n:{c:C.gnd,t:["GND","10 µF − (franja)"],d:"M238 290H262"},
+ sA:{c:C.hum,t:["AOUT del sensor","A0"],d:"M-170 538V110H72"},
+ sV:{c:C.v3,t:["3V3","VCC del sensor"],d:"M72 410H-150V538"},
+ sG:{c:C.gnd,t:["GND","GND del sensor"],d:"M72 500H-130V538"}
 };
 const STEPS=[
  {intro:true,view:[0,0,780,700]},
@@ -200,7 +217,8 @@ const STEPS=[
  {n:"Paso 3",title:"Mini bomba de agua",sub:"Bomba sumergible de 3.3 a 5 V. Toma su energía de Vin: no necesitas una fuente aparte.",comps:["c-pump"],wires:[],view:[380,0,400,360]},
  {n:"Paso 4",title:"Conexiones de la bomba",sub:"El − de la bomba va al colector (C) del TIP122. El + va a Vin, que trae los 5 V del USB.",comps:[],wires:["coll","vin"],dots:[[600,170,C.neg]],view:[0,0,780,700]},
  {n:"Paso 5",title:"Diodo, 100 nF y capacitores",sub:"Diodo 1N4007 (franja hacia +) y cerámico de 100 nF en la bomba. 470 µF en Vin y 10 µF en 3V3 para que el ESP no se reinicie.",comps:["c-dio","c-cer","c-c470","c-c10"],wires:["dA","dK","cerA","cerB","c470p","c470n","c10p","c10n"],dots:[[600,220,C.neg],[680,220,C.v5],[680,270,C.v5],[381,660,C.v5],[381,500,C.gnd]],view:[0,0,780,700]},
- {n:"¡Listo!",title:"Listo para regar",sub:"Conecta el USB a un cargador de 1 A o más, entra a riego-eco-XXXX.local y pulsa Regar ahora.",comps:["c-end"],wires:[],final:true,view:[0,0,780,700]}
+ {n:"Paso 6",title:"Sensor de humedad",sub:"Mide qué tan seca está la tierra y se lo dice al ESP8266 por A0. Va a 3V3, nunca a 5 V. Entiérralo solo hasta la línea blanca.",comps:["c-sens"],wires:["sA","sV","sG"],view:[-240,0,1010,790]},
+ {n:"¡Listo!",title:"Listo para regar",sub:"Conecta el USB a un cargador de 1 A o más, entra a riego-eco-XXXX.local y pulsa Regar ahora.",comps:["c-end"],wires:[],final:true,view:[-240,0,1010,790]}
 ];
 
 const NS="http://www.w3.org/2000/svg";
