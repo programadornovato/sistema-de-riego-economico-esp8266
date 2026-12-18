@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema de riego automático · diagrama completo</title>
-<meta name="claude:search" content="Diagrama de cableado completo de un sistema de riego automático económico con NodeMCU ESP8266: sensor capacitivo de humedad de suelo v1.2 en A0, 3V3 y GND; mini bomba de 3.3 V controlada desde D1 con un transistor Darlington TIP122 y resistencia de 1 kΩ, alimentada con los 5 V del pin Vin de la placa (USB), sin fuente aparte, diodo 1N4007, capacitor de 100 nF y electrolíticos de 10 µF y 470 µF dibujados de forma realista.">
+<meta name="claude:search" content="Diagrama de cableado completo de un sistema de riego automático económico con NodeMCU ESP8266: sensor resistivo de humedad de suelo de 4 patas (módulo LM393 con horquilla) en A0, 3V3 y GND; mini bomba de 3.3 V controlada desde D1 con un transistor Darlington TIP122 y resistencia de 1 kΩ, alimentada con los 5 V del pin Vin de la placa (USB), sin fuente aparte, diodo 1N4007, capacitor de 100 nF y electrolíticos de 10 µF y 470 µF dibujados de forma realista.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +79,7 @@ td b{white-space:nowrap}
 
 <main class="wrap">
   <section class="panel">
-    <div class="scroll"><svg id="dg" viewBox="-250 0 1150 890" role="img" aria-label="NodeMCU por USB. Sensor capacitivo de humedad: AOUT a A0, VCC a 3V3 y GND a GND del lado izquierdo de la placa. D1 pasa por una resistencia de 1 kiloohm a la base del TIP122; el emisor va a GND y el colector al negativo de la bomba. El positivo de la bomba va al pin Vin de la placa. Diodo 1N4007 y capacitor de 100 nF en paralelo con la bomba, 470 µF entre Vin y GND, 10 µF entre 3V3 y GND."></svg></div>
+    <div class="scroll"><svg id="dg" viewBox="-250 0 1150 890" role="img" aria-label="NodeMCU por USB. Sensor resistivo de humedad de 4 patas: AO a A0, VCC a 3V3, GND a GND y D0 sin conectar. D1 pasa por una resistencia de 1 kiloohm a la base del TIP122; el emisor va a GND y el colector al negativo de la bomba. El positivo de la bomba va al pin Vin de la placa. Diodo 1N4007 y capacitor de 100 nF en paralelo con la bomba, 470 µF entre Vin y GND, 10 µF entre 3V3 y GND."></svg></div>
   </section>
 </main>
 
@@ -96,7 +96,7 @@ td b{white-space:nowrap}
           <tr><td>Capacitor cerámico</td><td><b>100 nF</b> (104)</td><td>Terminales de la bomba</td></tr>
           <tr><td>Electrolítico</td><td><b>470 µF</b> 16 V</td><td>Vin (+) y GND (−)</td></tr>
           <tr><td>Electrolítico</td><td><b>10 µF</b></td><td>3V3 (+) y GND (−)</td></tr>
-          <tr><td>Sensor de humedad</td><td><b>Capacitivo v1.2</b></td><td>AOUT → A0, VCC → 3V3, GND → GND</td></tr>
+          <tr><td>Sensor de humedad</td><td><b>Resistivo, 4 patas</b> (módulo LM393 + horquilla)</td><td>AO → A0, VCC → 3V3, GND → GND; D0 sin conectar</td></tr>
           <tr><td>Placa</td><td><b>NodeMCU ESP8266</b></td><td>Todo se conecta a ella</td></tr>
           <tr><td>Mini bomba sumergible</td><td><b>3.3 V</b> (3–5 V)</td><td>Vin (+) y colector C (−)</td></tr>
           <tr><td>Alimentación</td><td><b>USB 5 V, 1 A o más</b></td><td>Cargador de celular, por el USB de la placa</td></tr>
@@ -106,7 +106,7 @@ td b{white-space:nowrap}
     <div>
       <h2>Cómo armarlo</h2>
       <ol class="steps">
-        <li><b>Sensor de humedad:</b> AOUT → <b>A0</b>, VCC → <b>3V3</b>, GND → <b>GND</b> (todos del lado izquierdo de la placa).</li>
+        <li><b>Sensor de humedad</b>, según las letras del módulo azul: <b>AO</b> → <b>A0</b>, VCC → <b>3V3</b>, GND → <b>GND</b> (lado izquierdo de la placa). <b>D0 no se conecta.</b> La horquilla va al módulo con sus 2 cables.</li>
         <li>Sostén el TIP122 con las <b>letras hacia ti</b> y las patas abajo: <b>B – C – E</b> de izquierda a derecha. En el dibujo está acostado: B arriba, C en medio, E abajo.</li>
         <li><b>D1</b> → resistencia 1 kΩ → <b>B</b> (pata izquierda).</li>
         <li><b>C</b> (pata del centro) → cable negro (−) de la bomba.</li>
@@ -117,9 +117,9 @@ td b{white-space:nowrap}
         <li>Electrolíticos: <b>pata corta / franja con −</b> siempre a GND.</li>
         <li>Sube el <b>.bin</b>, conecta el USB a un cargador de 1 A o más, conéctate a la red <b>riego-eco-XXXX</b> (clave 12345678) y elige tu Wi-Fi.</li>
         <li>En la página, <b>Ajustes y calibración</b>: sensor al aire → <b>Seco</b>; sensor en un vaso con agua → <b>Mojado</b>.</li>
-        <li>Clava el sensor en la maceta <b>solo hasta la línea blanca</b> y deja la bomba dentro del depósito.</li>
+        <li>Entierra la <b>horquilla</b> en la maceta, cerca de la raíz, y deja la bomba dentro del depósito.</li>
       </ol>
-      <p class="note">La lengüeta de metal del TIP122 está conectada al colector: que no toque GND ni otros cables. Entre el diodo de la placa y el TIP122 se pierden unos 1.3–1.8 V, así que la bomba recibe cerca de 3.2–3.7 V: va bien con una de 3.3 V. Usa un cargador de 1 A o más; el USB de una PC puede no alcanzar. La parte de arriba del sensor (los componentes) no se debe mojar. Si el TIP122 se calienta con la bomba encendida mucho tiempo, ponle un disipador.</p>
+      <p class="note">La lengüeta de metal del TIP122 está conectada al colector: que no toque GND ni otros cables. Entre el diodo de la placa y el TIP122 se pierden unos 1.3–1.8 V, así que la bomba recibe cerca de 3.2–3.7 V: va bien con una de 3.3 V. Usa un cargador de 1 A o más; el USB de una PC puede no alcanzar. El módulo azul del sensor (el del tornillito) no se debe mojar: solo la horquilla va en la tierra. Si el TIP122 se calienta con la bomba encendida mucho tiempo, ponle un disipador.</p>
     </div>
   </div>
 </section>
@@ -176,25 +176,18 @@ R.forEach((p,i)=>{
   if(p[1]) s+=`<text class="alt" x="356" y="${y(i)+4}">${p[1]}</text>`;
 });
 
-/* ---- Sensor capacitivo de humedad v1.2 (header arriba: AOUT, VCC, GND) ---- */
-const sx=[-170,-150,-130];   // AOUT, VCC, GND
-s+=W(`M${sx[0]} 600V${y(0)}H${xl}`,C.a0)+W(`M${sx[1]} 600V${y(10)}H${xl}`,C.v3)+W(`M${sx[2]} 600V${y(13)}H${xl}`,C.gnd)+
-T(-100,y(0)-10,'humedad → A0','class="lab" style="font-size:12px;fill:#1e88e5"')+
+/* ---- Sensor de humedad resistivo: modulo LM393 (VCC GND D0 AO) + horquilla ---- */
+s+=W(`M-130 600V${y(0)}H${xl}`,C.a0)+
+W(`M-190 600V${y(10)}H-136A6 6 0 0 1 -124 ${y(10)}H${xl}`,C.v3)+
+W(`M-170 600V${y(13)}H-136A6 6 0 0 1 -124 ${y(13)}H${xl}`,C.gnd)+
+T(-100,y(0)-10,'humedad (AO) → A0','class="lab" style="font-size:12px;fill:#1e88e5"')+
 T(-100,y(10)-10,'3.3 V al sensor','class="lab" style="font-size:12px;fill:var(--red)"')+
 T(-100,y(13)-10,'GND del sensor','class="lab" style="font-size:12px"');
-s+=`<path d="M-232 820H-68V890H-232Z" fill="#6b4a2b" opacity=".9"/>
-<path d="M-232 820q20-8 40 0t40 0t40 0t44 0" fill="none" stroke="#3e2a17" stroke-width="3"/>
-${[0,1,2].map(i=>`<rect x="${sx[i]-4}" y="598" width="8" height="22" fill="#d4a237"/>`).join('')}
-<rect x="-190" y="616" width="80" height="16" rx="2" fill="#1d1d1d"/>
-<path d="M-200 630H-100V860L-150 888L-200 860Z" fill="#141414" stroke="#3a3a3a"/>
-${['AOUT','VCC','GND'].map((t,i)=>`<text x="${sx[i]+3}" y="638" text-anchor="end" fill="#fff" transform="rotate(-90 ${sx[i]+3} 638)" style="font:600 9px Inter">${t}</text>`).join('')}
-<path d="M-200 700H-100" stroke="#fff" stroke-width="2.5"/>
-
-<text x="-150" y="770" text-anchor="middle" fill="#ffffffaa" transform="rotate(-90 -150 770)" style="font:600 10px Inter">Capacitive Soil Moisture</text>`+
-
-T(-92,700,'no enterrar','class="labw"')+T(-92,714,'arriba de la línea','class="labw"')+
-T(-92,846,'tierra de la','class="alt"')+T(-92,860,'maceta','class="alt"')+
-T(-92,630,'Sensor de humedad','class="lab" style="font-size:14px"')+T(-92,647,'capacitivo v1.2','class="alt"');
+s+=`<rect x="-193" y="600" width="6" height="18" fill="#d4a237"/><rect x="-173" y="600" width="6" height="18" fill="#d4a237"/><rect x="-153" y="600" width="6" height="18" fill="#d4a237"/><rect x="-133" y="600" width="6" height="18" fill="#d4a237"/><rect x="-198" y="612" width="76" height="10" rx="1" fill="#151515"/><rect x="-212" y="616" width="104" height="64" rx="4" fill="#1d4fb8" stroke="#0f357f" stroke-width="1.5"/><rect x="-198" y="612" width="76" height="10" rx="1" fill="#151515"/><text x="-190" y="634" text-anchor="middle" fill="#fff" style="font:700 8px Inter">VCC</text><text x="-170" y="634" text-anchor="middle" fill="#fff" style="font:700 8px Inter">GND</text><text x="-150" y="634" text-anchor="middle" fill="#fff" style="font:700 8px Inter">D0</text><text x="-130" y="634" text-anchor="middle" fill="#fff" style="font:700 8px Inter">AO</text><rect x="-205" y="644" width="22" height="22" rx="2" fill="#2f6fe0" stroke="#163e8f"/><circle cx="-194" cy="655" r="7" fill="#d9b25a" stroke="#8a6d2a"/><path d="M-198 655h8" stroke="#6b4f1a" stroke-width="2"/><rect x="-176" y="648" width="26" height="16" rx="1" fill="#141414"/><rect x="-174" y="645" width="3" height="3" fill="#bbb"/><rect x="-174" y="664" width="3" height="3" fill="#bbb"/><rect x="-167" y="645" width="3" height="3" fill="#bbb"/><rect x="-167" y="664" width="3" height="3" fill="#bbb"/><rect x="-160" y="645" width="3" height="3" fill="#bbb"/><rect x="-160" y="664" width="3" height="3" fill="#bbb"/><rect x="-153" y="645" width="3" height="3" fill="#bbb"/><rect x="-153" y="664" width="3" height="3" fill="#bbb"/><text x="-163" y="659" text-anchor="middle" fill="#9aa" style="font:600 6px Inter">LM393</text><circle cx="-136" cy="652" r="3.5" fill="#ff4d4d"/><circle cx="-122" cy="652" r="3.5" fill="#4dff88"/><rect x="-173" y="680" width="6" height="8" fill="#d4a237"/><path d="M-170 688V720" stroke="#e8e8e8" stroke-width="2.5"/><rect x="-153" y="680" width="6" height="8" fill="#d4a237"/><path d="M-150 688V720" stroke="#e8e8e8" stroke-width="2.5"/><rect x="-194" y="720" width="68" height="26" rx="3" fill="#1f1f1f" stroke="#555"/><circle cx="-170" cy="729" r="3" fill="#d4a237"/><circle cx="-150" cy="729" r="3" fill="#d4a237"/><path d="M-188 746h16V865l-8 9l-8-9Z" fill="#cfa54a" stroke="#8a6d2a"/><path d="M-148 746h16V865l-8 9l-8-9Z" fill="#cfa54a" stroke="#8a6d2a"/><path d="M-232 820H-68V890H-232Z" fill="#6b4a2b" opacity=".88"/>
+<path d="M-232 820q20-8 40 0t40 0t40 0t44 0" fill="none" stroke="#3e2a17" stroke-width="3"/>`+
+T(-100,630,'Sensor de humedad','class="lab" style="font-size:14px"')+T(-100,647,'resistivo · módulo LM393','class="alt"')+
+T(-100,666,'D0 no se conecta','class="labw"')+T(-100,681,'el módulo azul no se moja','class="labw"')+
+T(-118,770,'horquilla','class="alt"')+T(-60,850,'tierra de la','class="alt"')+T(-60,864,'maceta','class="alt"');
 
 /* ---- 10 µF entre 3V3 y GND (acostado, patas a los pines) ---- */
 s+=leg(`M343 ${y(5)}H372M343 ${y(6)}H372`)+

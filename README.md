@@ -16,7 +16,7 @@ Sistema de **riego automático por unos 3 USD por maceta (3.25 USD)** (comprando
 
 | Pieza | Conexión |
 |---|---|
-| Sensor de humedad capacitivo v1.2 | AOUT → **A0**, VCC → **3V3**, GND → **GND** |
+| Sensor de humedad resistivo de 4 patas (módulo LM393 + horquilla) | **AO → A0**, VCC → **3V3**, GND → **GND**, **D0 sin conectar** |
 | Resistencia 1 kΩ | **D1** → base (B) del TIP122 |
 | Transistor TIP122 | B ← resistencia, **C → bomba −**, **E → GND** |
 | Mini bomba sumergible 3.3 V | + → **Vin**, − → colector (C) del TIP122 |
@@ -29,10 +29,10 @@ Sistema de **riego automático por unos 3 USD por maceta (3.25 USD)** (comprando
 ## 💾 Subir el programa sin instalar nada (archivo .bin)
 
 1. Descarga [`bin/riego-eco_esp8266_4MB.bin`](bin/riego-eco_esp8266_4MB.bin).
-2. Abre **https://espressif.github.io/esptool-js/** en **Chrome o Edge** de computadora.
+2. Abre **https://esptool.spacehuhn.com/** en **Chrome o Edge** de computadora.
 3. Conecta la NodeMCU con un cable USB **de datos**, pulsa **Connect** y elige el puerto (CP210x o CH340).
-4. Pulsa **Erase Flash**.
-5. En **Flash Address** escribe `0x0`, elige el `.bin` y pulsa **Program**.
+4. La primera vez, pulsa **Erase** para borrar la memoria (opcional).
+5. En la dirección (offset) deja `0x0`, elige el `.bin` y pulsa **Program**.
 6. Al terminar, pulsa el botón **RST** de la placa.
 
 > Si no aparece el puerto, instala el driver **CP210x** o **CH340** según el chip USB de tu placa.
@@ -49,7 +49,7 @@ Sistema de **riego automático por unos 3 USD por maceta (3.25 USD)** (comprando
 3. Ya conectado, entra desde cualquier dispositivo de tu casa a **`http://riego-eco-XXXX.local`**.
 4. En **Ajustes y calibración**:
    - Ponle nombre a tu planta.
-   - Calibra el sensor: al aire → **Seco**; en un vaso con agua → **Mojado**.
+   - Calibra el sensor: horquilla al aire → **Seco**; horquilla en un vaso con agua → **Mojado**.
 5. Activa **Regar solo cuando la tierra esté seca**.
 
 `XXXX` son los últimos 4 caracteres del número de chip, así que cada placa tiene su propia red y su propia URL.
