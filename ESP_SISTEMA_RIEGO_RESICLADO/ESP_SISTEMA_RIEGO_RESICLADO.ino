@@ -586,8 +586,9 @@ void leerSensor() {
   long suma = 0;
   for (int i = 0; i < 8; i++) suma += analogRead(A0);
   lecturaCruda = suma / 8;
-  // Sin sensor, A0 queda en un extremo: en ese caso no se riega solo
-  sensorOk = (lecturaCruda > 20 && lecturaCruda < 1015) && (cfg.seco != cfg.mojado);
+  // Sin sensor, A0 cae a casi 0 (divisor de la NodeMCU): en ese caso no se riega solo.
+  // No se pone tope arriba: el sensor resistivo (VCC GND D0 A0) da 1024 cuando esta seco.
+  sensorOk = (lecturaCruda > 20) && (cfg.seco != cfg.mojado);
   long h = map(lecturaCruda, cfg.seco, cfg.mojado, 0, 100);
   humedad = constrain(h, 0, 100);
   if (simulando) {
