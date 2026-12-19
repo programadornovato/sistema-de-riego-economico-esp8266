@@ -8,6 +8,12 @@ Sistema de **riego automático por unos 3 USD por maceta (3.25 USD)** (comprando
 - Puedes tener **varios en la misma red**: cada uno tiene su propio nombre (`riego-eco-XXXX`).
 - Publica un **reporte en JSON** para que una **IA (Claude, DeepSeek o ChatGPT)** encuentre todos los equipos de tu red y te dé un reporte del invernadero con gráficas.
 
+## 🎥 Video del proyecto
+
+[![Ver el video en YouTube](https://img.youtube.com/vi/2r4nsCpmMqE/hqdefault.jpg)](https://www.youtube.com/watch?v=2r4nsCpmMqE)
+
+👉 **[Ver el video en YouTube](https://www.youtube.com/watch?v=2r4nsCpmMqE)**
+
 ## 🔌 Diagrama de conexión
 
 [![Diagrama de conexión](docs/diagrama.png)](https://programadornovato.github.io/sistema-de-riego-economico-esp8266/)
